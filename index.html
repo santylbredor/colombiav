@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colombia Vota 2026 - Tu Voto Transforma</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+
+
+    <script type="module" src="main.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-yellow: #FFD700;
+            --primary-blue: #0033A0;
+            --primary-red: #CE1126;
+            --dark-bg: #0a0e27;
+            --light-text: #f5f5f5;
+            --accent-gold: #ffc107;
+            --neon-purple: #b026ff;
+            /* Agregado para toque "Gamer/Digital" */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1f3a 100%);
+            color: var(--light-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 2rem;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary-yellow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            /* Aplicamos la fuente pixelada al logo también */
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(var(--primary-yellow), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            text-shadow: 2px 2px 0px var(--primary-blue);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        .hero-intro {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 1rem;
+        }
+
+        .hero-intro h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--light-text);
+        }
+
+        .hero-intro span {
+            color: var(--primary-yellow);
+            font-weight: bold;
+        }
+
+        /* ===== GAME CONTAINER ===== */
+        .game-container {
+            background: linear-gradient(135deg, rgba(0, 51, 160, .2), rgba(206, 17, 38, .2));
+            border: 4px solid var(--primary-yellow);
+            /* Borde más grueso estilo arcade */
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.2rem;
+            /* Tamaño ajustado para pixel font */
+            text-align: center;
+            color: var(--primary-yellow);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            text-transform: uppercase;
+        }
+
+        #phaser-game {
+            width: 100%;
+            aspect-ratio: 16/9;
+            margin: auto;
+            position: relative;
+            background: #000;
+            /* Fondo negro mientras carga */
+            border-radius: 12px;
+        }
+
+        #phaser-game canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border-radius: 12px;
+        }
+
+        /* ===== SECCIONES ===== */
+        section {
+            padding: 4rem 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        section:nth-child(odd) {
+            background: rgba(0, 51, 160, 0.05);
+        }
+
+        section h2 {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--primary-yellow);
+            font-weight: 700;
+        }
+
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .pillar {
+            background: linear-gradient(135deg, rgba(0, 51, 160, 0.2) 0%, rgba(206, 17, 38, 0.2) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pillar:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .pillar h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--primary-yellow);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 4px solid var(--primary-red);
+            /* Cambio a borde superior */
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--light-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #d0d0d0;
+            font-size: 0.95rem;
+        }
+
+        /* Estilos para los Niveles (Antes Steps) */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            background: linear-gradient(135deg, rgba(20, 20, 40, 0.8) 0%, rgba(40, 40, 80, 0.4) 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            position: relative;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            border-color: var(--primary-yellow);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .step-number {
+            display: inline-block;
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            padding: 0.2rem 0.8rem;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.8rem;
+        }
+
+        .step h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: var(--light-text);
+        }
+
+        /* Voting System Styles (Adaptado) */
+        .voting-system {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .candidates-grid {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .candidate {
+            padding: 1rem 2rem;
+            border: 2px solid var(--primary-blue);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(0, 51, 160, 0.1);
+        }
+
+        .candidate:hover,
+        .candidate.selected {
+            background: var(--primary-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        #voteBtn {
+            background: var(--primary-yellow);
+            color: var(--dark-bg);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        #voteBtn:hover {
+            background: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--primary-yellow);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            /* Fondo oscuro para mantener la inmersión */
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1f3a 100%);
+            /* Texto blanco para máximo contraste */
+            color: var(--light-text);
+            text-align: center;
+            padding: 6rem 2rem;
+            position: relative;
+            border-top: 2px solid var(--primary-yellow);
+            /* Línea separadora */
+        }
+
+        .cta-section h2 {
+            color: var(--light-text);
+            /* Título en blanco */
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin-bottom: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            /* Brillo sutil */
+        }
+
+        .cta-hashtag {
+            font-size: 1.8rem;
+            font-weight: 700;
+            /* Amarillo chillón para que sea lo que más se vea */
+            color: var(--primary-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 1.5rem;
+            font-family: 'Press Start 2P', monospace;
+            /* Efecto de brillo de neón */
+            text-shadow: 4px 4px 0px var(--primary-blue);
+        }
+
+        footer {
+            background: #050714;
+            padding: 2rem;
+            text-align: center;
+            color: #707070;
+            font-size: 0.9rem;
+        }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .hero-intro h2 {
+                font-size: 1.5rem;
+            }
+
+            .game-title {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <h1>FOMO ELECTORAL 2026</h1>
+    </header>
+
+    <!-- HERO CON JUEGO -->
+    <section class="hero">
+
+        <div class="game-container">
+
+            <div class="game-title">
+                🎮 Debí tirar más votos...
+            </div>
+
+            <!-- AQUÍ SE RENDERIZA PHASER -->
+            <div id="phaser-game"></div>
+
+        </div>
+
+    </section>
+
+    <section>
+        <h2>¿Por qué estamos aquí?</h2>
+        <div class="pillars">
+            <div class="pillar">
+                <h3>💡 Conexión, no deber</h3>
+                <p>La apatía no es flojera, es desconexión. Queremos hablar tu idioma: digital, crítico y directo. Sin
+                    discursos largos, solo claridad.</p>
+            </div>
+            <div class="pillar">
+                <h3>🚫 Sin Manipulación</h3>
+                <p>"Quiero votar, pero quiero entender". No te decimos por quién votar, te mostramos por qué tu
+                    participación cambia el juego.</p>
+            </div>
+            <div class="pillar">
+                <h3>🔋 Poder Real</h3>
+                <p>Si tienes poder para hacer viral un trend, tienes poder para definir el futuro de tu territorio.
+                    Convierte tu influencia digital en impacto real.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Digitales & Críticos</h2>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">18-25</div>
+                <div class="stat-label">La edad de quienes definen tendencias... y elecciones.</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">FOMO</div>
+                <div class="stat-label">Miedo a perderse el último trend, pero ¿y perderse el futuro?</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Capacidad de romper récords en participación.</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Los 3 Niveles de la Democracia</h2>
+        <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem auto;">
+            En "Debe Tirar Más Votos", te enfrentas a situaciones reales, no a teoría aburrida.
+        </p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">NIVEL 1</div>
+                <h3>El Fantasma de la Apatía</h3>
+                <p>¿Qué pasa si simplemente ignoras todo? Descubre cómo el vacío que dejas lo ocupan otros intereses. La
+                    abstención tiene consecuencias.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">NIVEL 2</div>
+                <h3>El Laberinto de la Desinformación</h3>
+                <p>Enfrenta fake news y cadenas de WhatsApp. ¿Votarías sin saber? Aprende a filtrar el ruido para
+                    decidir con criterio propio.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">NIVEL 3</div>
+                <h3>Impacto Crítico</h3>
+                <p>Conecta tu acción con cambios reales. Mira cómo tu voto afecta el transporte, la seguridad y tu vida
+                    diaria. No es magia, es participación.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>¿Cuál es tu mood hoy?</h2>
+        <p style="text-align: center; margin-bottom: 2rem;">Sé honesto, aquí no juzgamos.</p>
+
+        <div class="voting-system">
+            <div class="candidates-grid">
+                <div class="candidate" data-candidate="0">🙄 "Me da pereza"</div>
+                <div class="candidate" data-candidate="1">🤔 "Quiero entender más"</div>
+                <div class="candidate" data-candidate="2">😤 "Harto de lo mismo"</div>
+                <div class="candidate" data-candidate="3">🔥 "Listo para tirar votos"</div>
+            </div>
+
+            <button id="voteBtn">CONFIRMAR MOOD</button>
+            <div id="resultMessage" style="margin-top: 1.5rem; font-weight: bold; min-height: 1.5rem;"></div>
+
+            <div id="results-bars" style="margin-top: 2rem; display: none;">
+                <p>Así se siente la comunidad:</p>
+                <div style="display: flex; gap: 10px; height: 20px; margin-top: 10px;">
+                    <div id="fill-0" style="background:var(--primary-red); width:0%; transition:1s;"></div>
+                    <div id="fill-1" style="background:var(--primary-blue); width:0%; transition:1s;"></div>
+                    <div id="fill-2" style="background:var(--accent-gold); width:0%; transition:1s;"></div>
+                    <div id="fill-3" style="background:var(--primary-yellow); width:0%; transition:1s;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>ES EL MOMENTO</h2>
+        <p>Esta generación no necesita que le expliquen menos, necesita que le expliquen mejor. Si podemos romper
+            récords en TikTok, podemos romper récords en participación.</p>
+        <div class="cta-hashtag">#DebeTirarMásVotos</div>
+    </section>
+
+    <footer>
+        <p>Hackathon MCCI 2026 | Reto: Participación Democrática<br>
+            Esta propuesta es un ejercicio de diseño, no partidista y con fines educativos.</p>
+    </footer>
+
+    <script>
+        // Lógica de "Encuesta de Mood" (Adaptada del código original)
+        let votes = [12, 45, 20, 15]; // Valores iniciales simulados para dar sensación de comunidad
+        let selectedCandidate = null;
+
+        const candidates = document.querySelectorAll('.candidate');
+        const voteBtn = document.getElementById('voteBtn');
+        const resultMessage = document.getElementById('resultMessage');
+        const resultsBars = document.getElementById('results-bars');
+
+        candidates.forEach(candidate => {
+            candidate.addEventListener('click', function () {
+                candidates.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedCandidate = parseInt(this.dataset.candidate);
+                resultMessage.textContent = '';
+            });
+        });
+
+        voteBtn.addEventListener('click', function () {
+            if (selectedCandidate === null) {
+                resultMessage.textContent = '⚠️ Selecciona cómo te sientes primero.';
+                resultMessage.style.color = '#ff6b6b';
+                return;
+            }
+
+            // Simulación de envío
+            votes[selectedCandidate]++;
+
+            // Mensajes personalizados según la selección (Gamification feedback)
+            const feedback = [
+                "¡Se vale sentir pereza! Pero mira el Nivel 1 del juego...",
+                "¡Esa es la actitud! La duda es el principio del criterio.",
+                "El hartazgo es combustible. ¡Úsalo en el Nivel 3!",
+                "¡Excelente! Ayuda a otros a llegar a ese nivel."
+            ];
+
+            resultMessage.textContent = feedback[selectedCandidate];
+            resultMessage.style.color = '#4CAF50';
+
+            // Mostrar "barras" simples (feedback visual)
+            resultsBars.style.display = 'block';
+            updateResults();
+
+            // Reset visual después de unos segundos
+            setTimeout(() => {
+                selectedCandidate = null;
+                candidates.forEach(c => c.classList.remove('selected'));
+                // No borramos el mensaje inmediatamente para que puedan leer el feedback
+            }, 3000);
+        });
+
+        function updateResults() {
+            const total = votes.reduce((a, b) => a + b, 0);
+            for (let i = 0; i < votes.length; i++) {
+                const percentage = total === 0 ? 0 : (votes[i] / total) * 100;
+                const bar = document.getElementById(`fill-${i}`);
+                if (bar) bar.style.width = `${percentage}%`;
+            }
+        }
+
+        // Animación de entrada al scroll (Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0'; // Inicialmente oculto para la animación
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'all 0.6s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+
+</html>
